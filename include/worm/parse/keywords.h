@@ -9,6 +9,7 @@ inline constexpr std::string_view condition {"if"};
 /* It must hold that `is_identifier_char(vararg[0]) == true` */
 inline constexpr std::string_view vararg {"vararg"};
 inline constexpr std::string_view assignment {"="};
+inline constexpr std::string_view comment {"#"};
 
 /* 
  * Suffixes used in the configuration files to (dis)allow
