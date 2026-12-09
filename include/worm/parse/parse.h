@@ -109,5 +109,27 @@ namespace worm::parse {
   char left_delim = '{',
   char right_delim = '}'
 );
+/*
+ * @return: Returns the position of the first opening @param `left_delim` (exclusive)
+ * and the corresponding closing @param `right_delim` (inclusive)
+ * Doesn't count @param `left_delim`s or @param `right_delim`s that are 
+ * inside a string literal
+ *
+ * Example with '(' and ')' being the delimiters: 
+ * "Hello, world(this is (a ( thing) ) hello) that's the end"
+ *              ^                           ^
+ *              |                           |
+ *           idx: 12                     idx: 40
+ * On this test case, `enclosed_area()` would return {13, 40}
+ *
+ * Edge cases: 
+ * If there is no @param `left_delim` found, returns {std::string::npos, std::string_npos}
+ * If there is no @param `right_delim` found, returns {first_idx, std::string::npos}
+ */
+[[nodiscard]] std::pair<std::size_t, std::size_t> enclosed_area(
+  std::string_view haystack,
+  char left_delim,
+  char right_delim
+);
 } // namespace worm::parse
 #endif // WORM_PARSE_PARSE_H

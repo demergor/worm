@@ -277,4 +277,55 @@ std::string interpolate(
 
   return interpolated;
 }
+
+std::pair<std::size_t, std::size_t> enclosed_area(
+  std::string_view haystack,
+  char left_delim,
+  char right_delim
+) {
+  std::size_t left_pos {
+    util::string::find_not_quoted(std::string {left_delim}, haystack)
+  };
+
+  if (left_pos == std::string::npos) {
+    return {std::string::npos, std::string::npos};
+  }
+
+  std::size_t level {1};
+  bool in_str {false};
+  bool escaped {false};
+
+  for (std::size_t i {left_pos + 1}; i < haystack.size(); ++i) {
+    if (haystack[i] == '\\') {
+      escaped = !escaped;
+      continue;
+    }
+
+    if (!escaped && haystack[i] == types::str_delim) {
+      in_str = !in_str;
+      continue;
+    }
+
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+
+    if (!in_str && haystack[i] == left_delim) {
+      ++level;
+    }
+
+    if (haystack[i] != right_delim) {
+      continue;
+    }
+
+    if (level <= 1) {
+      return {left_pos + 1, i};
+    }
+
+    --level;
+  }
+
+  return {left_pos + 1, std::string::npos};
+}
 } // namespace worm::parse
