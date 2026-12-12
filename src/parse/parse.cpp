@@ -8,10 +8,12 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "worm/errors/err_info.h"
+#include "worm/errors/interpreter_error.h"
 #include "worm/parse/keywords.h"
 #include "worm/parse/parse_error.h"
 #include "worm/parse/types.h"
@@ -220,9 +222,66 @@ std::pair<std::string, std::string> parse_assignment(const std::string& s) {
   return {lhs, rhs};
 }
 
+std::string substitute(
+  std::string_view haystack,
+  const std::unordered_map<std::string, std::string>& vars
+) {
+  std::string substituted;
+  bool escaped {false};
+  bool in_str {false};
+
+  for (std::size_t i {0}; i < haystack.size(); ++i) {
+    if (escaped) {
+      substituted += haystack[i];
+      escaped = false;
+      continue;
+    }
+
+    if (!escaped && haystack[i] == types::str_delim) {
+      in_str = !in_str;
+      continue;
+    }
+
+    if (in_str || !is_identifier_char(haystack[i])) {
+      substituted += haystack[i];
+      continue;
+    }
+
+    std::string identifier {haystack[i]};
+    std::size_t identifier_idx {i + 1};
+
+    while (
+      identifier_idx < haystack.size() && is_identifier_char(haystack[identifier_idx])
+    ) {
+      identifier.push_back(haystack[identifier_idx]);
+      ++identifier_idx;
+    }
+
+    auto it {vars.find(identifier)};
+    if (it == vars.end()) {
+      throw ParseError {errors::ErrInfo {.msg {
+        std::format(
+          "Error while parsing: use of undefined identifier '{}'",
+          identifier
+        ),
+      }}};
+    }
+
+    substituted += it->second;
+
+    if (identifier_idx >= haystack.size()) {
+      return substituted;
+    } 
+
+    i = identifier_idx - 1;
+  }
+
+  return substituted;
+}
+
 std::string interpolate(
-  const std::string& haystack,
-  std::unordered_map<std::string, std::string> vars,
+  std::string_view haystack,
+  const std::unordered_map<std::string, std::string>& vars,
   char left_delim,
   char right_delim
 ) {

@@ -1,0 +1,6 @@
+var = x
+x = "hello"
+y = "x"
+z = x
+
+println(var, x, y, z)

@@ -25,13 +25,19 @@ std::string evaluate(std::string_view sv) {
 
     enclosed = evaluate({sv.begin() + left, sv.begin() + right});
     sv = {sv.begin() + right + 1, sv.end()};
+
+    if (sv.empty()) {
+      return enclosed;
+    }
   }
 
   std::pair leftmost {Operator::Equality, std::string::npos};
+  std::string_view sv_shifted {sv.begin() + 1, sv.end()};
+
   for (const auto& [op_name, op] : operators) {
-    auto found {util::string::find_not_quoted(sv, op_name)};
-    if (found != std::string::npos || found < leftmost.second) {
-      leftmost = {op, found};
+    auto found {util::string::find_not_quoted(op_name, sv_shifted)};
+    if (found != std::string::npos && found < leftmost.second) {
+      leftmost = {op, found + 1};
     }
   }
 
@@ -44,10 +50,20 @@ std::string evaluate(std::string_view sv) {
                      : enclosed
   };
 
-  return evaluate(
-    lhs,
+  auto res = evaluate(
+    util::string::trimmed_view(lhs),
     leftmost.first,
-    evaluate({sv.begin() + leftmost.second + 1, sv.end()})
+    evaluate(
+      util::string::trimmed_view(
+        std::string_view {
+          sv.begin() + leftmost.second + 1
+            + operators[static_cast<std::size_t>(leftmost.first)].first.size(),
+          sv.end()
+        }
+      )
+    )
   );
+
+  return res;
 }
 } // namespace worm::expression

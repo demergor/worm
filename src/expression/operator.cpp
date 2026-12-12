@@ -34,16 +34,17 @@ std::string evaluate(std::string_view lop, Operator op, std::string_view rop) {
 
   if (!parse::types::is_int(lop) || !parse::types::is_int(rop)) {
     throw parse::ParseError {errors::ErrInfo {.msg {std::format(
-      "Error evaluating expression: binary operator '{}' not defined for '{}' and '{}'",
+      "Error evaluating expression: arithmetic binary operator '{}' "
+      "not defined for '{}' and '{}'",
       to_string(op),
       lop,
       rop
     )}}};
   }
 
-  int lop_int; 
+  int lop_int;
   std::from_chars(lop.data(), lop.data() + lop.size(), lop_int);
-  int rop_int; 
+  int rop_int;
   std::from_chars(rop.data(), rop.data() + rop.size(), rop_int);
 
   switch (op) {

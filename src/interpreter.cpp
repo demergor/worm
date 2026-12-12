@@ -13,15 +13,15 @@
 
 #include "worm/errors/err_info.h"
 #include "worm/errors/interpreter_error.h"
+#include "worm/expression/expression.h"
 #include "worm/functions/functions.h"
 #include "worm/parse/construct.h"
+#include "worm/parse/keywords.h"
 #include "worm/parse/parse.h"
 #include "worm/parse/types.h"
-#include "worm/parse/keywords.h"
 #include "worm/shell/shell.h"
 #include "worm/util/filesystem.h"
 #include "worm/util/string.h"
-
 
 namespace worm {
 namespace {
@@ -47,8 +47,9 @@ std::ifstream& nextline_check_indent(
 ) {
   std::getline(file, buf);
 
-  std::size_t comment_pos = util::string::find_not_quoted(parse::keywords::comment, buf);
-  if (comment_pos != std::string::npos){
+  std::size_t comment_pos =
+    util::string::find_not_quoted(parse::keywords::comment, buf);
+  if (comment_pos != std::string::npos) {
     buf.erase(comment_pos);
     while (!buf.empty() && util::string::isspace(buf.back())) {
       buf.pop_back();
@@ -162,7 +163,10 @@ void Interpreter::run() {
 
           switch (parse::construct::determine_construct(rhs)) {
             case parse::construct::Construct::Expression: {
+              rhs = parse::substitute(rhs, vars);
+              rhs = expression::evaluate(rhs);
               auto it {vars.find(rhs)};
+
               if (it != vars.end()) {
                 vars[lhs] = it->second;
               } else {

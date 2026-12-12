@@ -1,4 +1,4 @@
-# Worm v0.4.0
+# Worm BETA VERSION
 
 ## Compilation
 

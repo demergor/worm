@@ -1,0 +1,25 @@
+x = 3 + 4
+println(x)
+
+# y = 3 && 4
+
+z = true && false
+println(z)
+
+a = "true" || false
+println(a)
+
+ba = "false"
+bb = true
+b = ba ^ bb
+println(b)
+
+c = 39 * 39 + 30
+println(c)
+
+d = 1 + (-2 - 3)
+println(d)
+# e = 1 - (2 - 3))
+# f = 1 - ((2 - 3)
+g = 1 - (2 - (3 - (4 - (5 - (6 - (7 - (8 - (9))))))))
+println(g)
